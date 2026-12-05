@@ -385,6 +385,7 @@ public sealed class NativeOverlayForm : Form
     private const uint SWP_NOMOVE = 0x0002;
     private const uint SWP_NOACTIVATE = 0x0010;
     private const uint SWP_SHOWWINDOW = 0x0040;
+    private const uint SWP_HIDEWINDOW = 0x0080;
     private const uint SWP_NOSENDCHANGING = 0x0400;
 
     [StructLayout(LayoutKind.Sequential)]
@@ -554,7 +555,8 @@ public sealed class NativeOverlayForm : Form
         }
         else
         {
-            if (Visible) Hide();
+            // Shown via SetWindowPos, so WinForms' Visible/Hide() don't know about it — hide natively.
+            SetWindowPos(Handle, IntPtr.Zero, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_HIDEWINDOW);
         }
     }
 
