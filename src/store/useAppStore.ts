@@ -182,6 +182,7 @@ interface ElectronAPI {
   checkForUpdates: () => Promise<UpdaterState | null>;
   downloadUpdate: () => Promise<void>;
   installUpdate: () => void;
+  downloadAndRelaunch: () => Promise<void>;
   pullCommitUpdate: () => Promise<void>;
   updateUpdaterConfig: (cfg: {
     channel?: UpdateChannel;
@@ -1197,6 +1198,11 @@ export function useAppStore() {
     downloadUpdate: async () => {
       const api = getElectronAPI();
       if (api) await api.downloadUpdate();
+    },
+    downloadAndRelaunch: async () => {
+      persistNowRef.current();
+      const api = getElectronAPI();
+      if (api) await api.downloadAndRelaunch();
     },
     installUpdate: () => {
       persistNowRef.current();

@@ -30,8 +30,8 @@ export const SettingsSafetyView: React.FC<SettingsSafetyViewProps> = ({ store })
     safetyAudit,
     updaterState,
     checkForUpdates,
-    downloadUpdate,
     installUpdate,
+    downloadAndRelaunch,
     pullCommitUpdate,
     openRepoUrl,
     pushToast,
@@ -136,6 +136,17 @@ export const SettingsSafetyView: React.FC<SettingsSafetyViewProps> = ({ store })
               <RefreshCw className={`w-3 h-3 ${updaterState.status === 'checking' ? 'animate-spin' : ''}`} />
               <span>{updaterState.status === 'checking' ? 'Checking...' : 'Check now'}</span>
             </button>
+            {updaterState.isPackaged && (
+              <button
+                type="button"
+                onClick={() => downloadAndRelaunch()}
+                disabled={updaterState.status === 'checking' || updaterState.status === 'downloading'}
+                className="px-3 py-1 rounded-md bg-emerald-500 hover:bg-emerald-400 disabled:opacity-45 text-[#0c0c0e] font-semibold text-[11px] flex items-center gap-1.5 cursor-pointer"
+              >
+                <Download className="w-3 h-3" />
+                <span>{updaterState.status === 'downloading' ? 'Downloading...' : 'Download & relaunch'}</span>
+              </button>
+            )}
           </div>
         }
       >
@@ -273,16 +284,6 @@ export const SettingsSafetyView: React.FC<SettingsSafetyViewProps> = ({ store })
                     className="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#0c0c0e] font-semibold text-xs flex items-center gap-1.5 cursor-pointer"
                   >
                     <RotateCw className="w-3.5 h-3.5" /> Restart & Install Update
-                  </button>
-                )}
-
-                {updaterState.status === 'update-available' && updaterState.canAutoInstallBinary && (
-                  <button
-                    type="button"
-                    onClick={() => downloadUpdate()}
-                    className="px-3.5 py-1.5 rounded-lg bg-[#f4f4f6] hover:bg-white text-[#0c0c0e] font-semibold text-xs flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5" /> Download & Install Binary
                   </button>
                 )}
 

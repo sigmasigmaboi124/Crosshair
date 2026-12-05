@@ -128,6 +128,7 @@ export class AppAutoUpdater {
   private commitsEtag: string | null = null;
   private releasesEtag: string | null = null;
   private workspaceDir: string;
+  private relaunchWhenDownloaded = false;
 
   constructor(getWindow: () => BrowserWindow | null, onBeforeInstall?: () => void) {
     this.getWindow = getWindow;
@@ -229,6 +230,7 @@ export class AppAutoUpdater {
       this.state.status = 'downloaded';
       this.state.downloadProgress = { percent: 100, bytesPerSecond: 0, transferred: 1, total: 1 };
       this.emit();
+      if (this.relaunchWhenDownloaded) this.installDownloadedUpdate();
     });
 
     autoUpdater.on('error', (err) => {
@@ -239,6 +241,7 @@ export class AppAutoUpdater {
         this.emit();
         return;
       }
+      this.relaunchWhenDownloaded = false;
       this.state.error = msg;
       this.emit();
     });
@@ -497,7 +500,30 @@ export class AppAutoUpdater {
   public installDownloadedUpdate(): void {
     if (app.isPackaged && this.state.status === 'downloaded') {
       this.onBeforeInstall?.();
-      setTimeout(() => autoUpdater.quitAndInstall(false, true), 250);
+      setTimeout(() => autoUpdater.quitAndInstall(true, true), 250);
+    }
+  }
+
+  /** One click: check now, download, then silently install and relaunch. */
+  public async downloadAndRelaunch(): Promise<void> {
+    if (!app.isPackaged) return;
+    if (this.state.status === 'downloaded') {
+      this.installDownloadedUpdate();
+      return;
+    }
+    this.relaunchWhenDownloaded = true;
+    if (this.state.status === 'downloading') return;
+
+    await this.checkForUpdates();
+    const status = this.state.status as UpdaterState['status'];
+    if (status === 'downloaded') {
+      this.installDownloadedUpdate();
+    } else if (this.state.canAutoInstallBinary) {
+      await this.downloadUpdate();
+    } else {
+      this.relaunchWhenDownloaded = false;
+      this.state.error = 'No newer installer to download. If a commit was just pushed, wait for the GitHub build to finish.';
+      this.emit();
     }
   }
 

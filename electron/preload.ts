@@ -32,6 +32,7 @@ export interface ElectronBridgeAPI {
   checkForUpdates: () => Promise<unknown>;
   downloadUpdate: () => Promise<void>;
   installUpdate: () => void;
+  downloadAndRelaunch: () => Promise<void>;
   pullCommitUpdate: () => Promise<void>;
   updateUpdaterConfig: (cfg: {
     channel?: 'both' | 'releases' | 'commits';
@@ -104,6 +105,7 @@ const api: ElectronBridgeAPI = {
   getUpdaterState: () => ipcRenderer.invoke('updater:getState'),
   checkForUpdates: () => ipcRenderer.invoke('updater:check'),
   downloadUpdate: () => ipcRenderer.invoke('updater:download'),
+  downloadAndRelaunch: () => ipcRenderer.invoke('updater:downloadAndRelaunch'),
   installUpdate: () => ipcRenderer.send('updater:install'),
   pullCommitUpdate: () => ipcRenderer.invoke('updater:pullCommit'),
   updateUpdaterConfig: (cfg) => ipcRenderer.send('updater:config', cfg),

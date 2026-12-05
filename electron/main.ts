@@ -681,6 +681,7 @@ function registerIpcHandlers(): void {
   ipcMain.handle('updater:getState', () => updater?.getState() ?? null);
   ipcMain.handle('updater:check', () => updater?.checkForUpdates() ?? null);
   ipcMain.handle('updater:download', () => updater?.downloadUpdate());
+  ipcMain.handle('updater:downloadAndRelaunch', () => updater?.downloadAndRelaunch());
   ipcMain.on('updater:install', () => updater?.installDownloadedUpdate());
   ipcMain.handle('updater:pullCommit', () => updater?.pullCommitAndRebuild());
   ipcMain.on('updater:config', (_e, cfg) => updater?.updateSettings(cfg));
@@ -724,7 +725,11 @@ if (gotLock) {
 
     updater = new AppAutoUpdater(
       () => mainWindow,
-      () => sendBridgeCommand({ cmd: 'quit' }) // Cleanly unlock WinBridge.exe right before NSIS installs an update!
+      () => {
+        // Let the window really close (not minimize to tray) so the installer can replace and relaunch the app
+        isQuittingEverything = true;
+        sendBridgeCommand({ cmd: 'quit' }); // Cleanly unlock WinBridge.exe right before NSIS installs an update!
+      }
     );
     registerIpcHandlers();
     createMainWindow();
